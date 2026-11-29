@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Validate inputs
         run: |
@@ -55,7 +55,7 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
           df -h "$GITHUB_WORKSPACE"
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -66,7 +66,7 @@ jobs:
       - name: Restore dataset cache
         if: inputs.datasets != ''
         id: data-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ${{ env.BEARING_DATASETS_ROOT }}
           key: bd-${{ runner.os }}-${{ inputs.datasets }}-v1
@@ -94,7 +94,7 @@ jobs:
       # Saved right after building, so a failing experiment doesn't force a re-download.
       - name: Save dataset cache
         if: inputs.datasets != '' && steps.data-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: ${{ env.BEARING_DATASETS_ROOT }}
           key: ${{ steps.data-cache.outputs.cache-primary-key }}
@@ -135,7 +135,7 @@ jobs:
 
       # Uploaded even if the experiment failed, so partial output (e.g. schemas) isn't lost.
       # The hygiene step above still has to pass for anything to be uploaded.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always() && steps.hygiene.outcome != 'failure'
         with:
           name: results-${{ inputs.experiment }}-${{ github.run_id }}
@@ -153,8 +153,8 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: results-${{ inputs.experiment }}-${{ github.run_id }}
           path: ${{ env.RESULTS_DIR }}
